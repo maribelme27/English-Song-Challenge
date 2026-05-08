@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taiwan Trending English Challenge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --accent: #ffe66d;
+            --bg: #f8f9fa;
+            --white: #ffffff;
+            --ai-purple: #d946ef;
+            --dark: #2d3436;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: all 0.3s ease; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .presentation {
+            width: 95vw;
+            height: 90vh;
+            max-width: 1200px;
+            background: var(--white);
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .progress-container {
+            width: 100%; height: 8px;
+            background: #eee; z-index: 100;
+        }
+        .progress-fill {
+            height: 100%; background: var(--primary); width: 0%;
+        }
+
+        .slides-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 20px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: translateX(50px);
+            visibility: hidden;
+            text-align: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        h1 { font-family: 'Fredoka', sans-serif; font-size: clamp(40px, 5vw, 64px); color: var(--primary); line-height: 1.1; margin-bottom: 10px; }
+        h2 { font-family: 'Fredoka', sans-serif; font-size: 32px; color: var(--secondary); margin-bottom: 10px; }
+        p.subtitle { font-size: 22px; color: #636e72; margin-bottom: 20px; }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            width: 100%;
+            max-width: 1000px;
+            align-items: center;
+        }
+
+        .video-box {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        iframe { width: 100%; height: 100%; border: none; }
+
+        .interaction-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            text-align: left;
+        }
+
+        .quiz-card {
+            background: #f1f2f6;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid var(--secondary);
+        }
+
+        .quiz-title { font-weight: 700; font-size: 18px; margin-bottom: 10px; color: var(--dark); }
+
+        .option-btn {
+            background: white;
+            border: 2px solid var(--secondary);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 5px;
+            display: inline-block;
+        }
+        .option-btn:hover { background: var(--accent); transform: translateY(-2px); }
+
+        /* AI Elements */
+        .ai-hub {
+            background: #fdf4ff;
+            border: 2px dashed var(--ai-purple);
+            padding: 15px;
+            border-radius: 15px;
+        }
+        .ai-row { display: flex; gap: 8px; margin-bottom: 8px; }
+        .ai-input {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-family: inherit;
+        }
+        .ai-btn {
+            background: var(--ai-purple);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .ai-btn.speak { background: #4b5563; }
+        .ai-response {
+            font-size: 13px;
+            color: #4b5563;
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            min-height: 40px;
+            max-height: 80px;
+            overflow-y: auto;
+        }
+
+        .controls {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            background: #f8f9fa;
+        }
+        .nav-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255,107,107,0.3);
+        }
+        .nav-btn:hover { transform: scale(1.05); filter: brightness(1.1); }
+        .nav-btn.prev { background: #b2bec3; }
+
+        .loading-dots:after {
+            content: '.';
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+        @keyframes dots {
+            0%, 20% { color: transparent; text-shadow: .25em 0 0 transparent, .5em 0 0 transparent; }
+            40% { color: var(--ai-purple); text-shadow: .25em 0 0 transparent, .5em 0 0 transparent; }
+            60% { text-shadow: .25em 0 0 var(--ai-purple), .5em 0 0 transparent; }
+            80%, 100% { text-shadow: .25em 0 0 var(--ai-purple), .5em 0 0 var(--ai-purple); }
+        }
+
+        .bg-title { background: linear-gradient(135deg, #ff6b6b 0%, #ff9e7d 100%); color: white; }
+        .bg-title h1, .bg-title p { color: white; }
+    </style>
+</head>
+<body>
+
+<div class="presentation">
+    <div class="progress-container"><div class="progress-fill" id="progress"></div></div>
+
+    <div class="slides-container">
+        <!-- Slide 1: Welcome -->
+        <div class="slide active bg-title" id="slide1">
+            <i class="fa-solid fa-music" style="font-size: 80px; margin-bottom: 20px;"></i>
+            <h1>English Music<br>Listening Challenge</h1>
+            <p class="subtitle">Trending Songs in Taiwan (2023-2026)</p>
+            <p>Prepare your ears for the ultimate pop quiz!</p>
+        </div>
+
+        <!-- Slide 2: Rules -->
+        <div class="slide" id="slide2">
+            <h2>How to Play</h2>
+            <div class="content-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="quiz-card">
+                    <i class="fa-solid fa-headphones" style="font-size: 40px; color: var(--primary); margin-bottom: 10px;"></i>
+                    <h3>Listen</h3>
+                    <p style="font-size: 14px;">Play the short snippet. Focus on lyrics and beat!</p>
+                </div>
+                <div class="quiz-card">
+                    <i class="fa-solid fa-pen" style="font-size: 40px; color: var(--secondary); margin-bottom: 10px;"></i>
+                    <h3>Score</h3>
+                    <p style="font-size: 14px;">Fill in blanks or identify the word imposter.</p>
+                </div>
+                <div class="quiz-card">
+                    <i class="fa-solid fa-star" style="font-size: 40px; color: var(--accent); margin-bottom: 10px;"></i>
+                    <h3>Bonus</h3>
+                    <p style="font-size: 14px;">Correct answers = 10 pts. Fastest team gets a bonus!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: APT (Round 1) - Play only chorus snippet -->
+        <div class="slide" id="slide3">
+            <h2>Round 1: Viral Sensation</h2>
+            <p class="subtitle">"APT." - Rosé & Bruno Mars</p>
+            <div class="content-grid">
+                <div class="video-box">
+                    <iframe src="https://www.youtube.com/embed/ekr2nIex040?start=45&end=70"></iframe>
+                </div>
+                <div class="interaction-panel">
+                    <div class="quiz-card">
+                        <p class="quiz-title">Challenge: How many times do they say "A-pa-teu" in this chorus snippet?</p>
+                        <button class="option-btn" onclick="reveal('Correct! They say it 4 times!')">4 Times</button>
+                        <button class="option-btn" onclick="reveal('Close! Try listening again.')">2 Times</button>
+                    </div>
+                    <div class="ai-hub">
+                        <div class="ai-row">
+                            <input type="text" class="ai-input" placeholder="Explain a word..." id="ai-in-3">
+                            <button class="ai-btn" onclick="askGemini('APT.', 3)">✨ AI</button>
+                            <button class="ai-btn speak" onclick="speakLyric('A-pa-teu, a-pa-teu, a-pa-teu, a-pa-teu.')">🔊</button>
+                        </div>
+                        <div class="ai-response" id="ai-res-3">Need help? Ask Gemini!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Elemental (Round 2) - Play only the spark line -->
+        <div class="slide" id="slide4">
+            <h2>Round 2: Movie Magic</h2>
+            <p class="subtitle">"Steal the Show" - Lauv (Elemental)</p>
+            <div class="content-grid">
+                <div class="video-box">
+                    <iframe src="https://www.youtube.com/embed/SshZPhT27p8?start=55&end=80"></iframe>
+                </div>
+                <div class="interaction-panel">
+                    <div class="quiz-card">
+                        <p class="quiz-title">Fill in the blank:</p>
+                        <p>"Started as a spark, now we're setting ______ to the dark."</p>
+                        <button class="option-btn" onclick="reveal('Answer: FIRE! 🔥')">Show Answer</button>
+                    </div>
+                    <div class="ai-hub">
+                        <div class="ai-row">
+                            <input type="text" class="ai-input" placeholder="What is 'spark'?" id="ai-in-4">
+                            <button class="ai-btn" onclick="askGemini('Elemental Steal the Show', 4)">✨ AI</button>
+                            <button class="ai-btn speak" onclick="speakLyric('Started as a spark, now we are setting fire to the dark.')">🔊</button>
+                        </div>
+                        <div class="ai-response" id="ai-res-4">Gemini can explain movie vocabulary!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Flowers (Round 3) - Play first verse/chorus start -->
+        <div class="slide" id="slide5">
+            <h2>Round 3: Self-Confidence</h2>
+            <p class="subtitle">"Flowers" - Miley Cyrus</p>
+            <div class="content-grid">
+                <div class="video-box">
+                    <iframe src="https://www.youtube.com/embed/G7KNmW9a75Y?start=60&end=85"></iframe>
+                </div>
+                <div class="interaction-panel">
+                    <div class="quiz-card">
+                        <p class="quiz-title">What is the FIRST thing she says she can do?</p>
+                        <button class="option-btn" onclick="reveal('Correct! Buy Flowers.')">A) Buy flowers</button>
+                        <button class="option-btn" onclick="reveal('Not first! Keep listening.')">B) Hold her own hand</button>
+                        <button class="option-btn" onclick="reveal('That comes later!')">C) Write her name</button>
+                    </div>
+                    <div class="ai-hub">
+                        <div class="ai-row">
+                            <input type="text" class="ai-input" placeholder="Explain 'sand'..." id="ai-in-5">
+                            <button class="ai-btn" onclick="askGemini('Flowers lyrics', 5)">✨ AI</button>
+                            <button class="ai-btn speak" onclick="speakLyric('I can buy myself flowers, write my name in the sand.')">🔊</button>
+                        </div>
+                        <div class="ai-response" id="ai-res-5">Translate phrases here!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Seven (Round 4) - Play just the rapid days section -->
+        <div class="slide" id="slide6">
+            <h2>Round 4: Weekly Routine</h2>
+            <p class="subtitle">"Seven" - Jungkook</p>
+            <div class="content-grid">
+                <div class="video-box">
+                    <iframe src="https://www.youtube.com/embed/QU9c0053UAU?start=68&end=90"></iframe>
+                </div>
+                <div class="interaction-panel">
+                    <div class="quiz-card">
+                        <p class="quiz-title">Challenge: Write down the days of the week in order!</p>
+                        <p>(Hint: He sings them very fast!)</p>
+                        <button class="option-btn" onclick="reveal('Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday!')">Check Days</button>
+                    </div>
+                    <div class="ai-hub">
+                        <div class="ai-row">
+                            <input type="text" class="ai-input" placeholder="Word help..." id="ai-in-6">
+                            <button class="ai-btn" onclick="askGemini('Seven Jungkook', 6)">✨ AI</button>
+                            <button class="ai-btn speak" onclick="speakLyric('Monday Tuesday Wednesday Thursday Friday Saturday Sunday')">🔊</button>
+                        </div>
+                        <div class="ai-response" id="ai-res-6">Practice the days with AI!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Super Shy (Round 5) - Play rhymes snippet -->
+        <div class="slide" id="slide7">
+            <h2>Round 5: Rhyme Time</h2>
+            <p class="subtitle">"Super Shy" - NewJeans</p>
+            <div class="content-grid">
+                <div class="video-box">
+                    <iframe src="https://www.youtube.com/embed/n61XueS9Wig?start=35&end=60"></iframe>
+                </div>
+                <div class="interaction-panel">
+                    <div class="quiz-card">
+                        <p class="quiz-title">Which word rhymes with "Shy"?</p>
+                        <button class="option-btn" onclick="reveal('Oops! See has an EE sound.')">A) See</button>
+                        <button class="option-btn" onclick="reveal('Yes! Shy and Eye rhyme! 👁️')">B) Eye</button>
+                        <button class="option-btn" onclick="reveal('Not quite!')">C) Day</button>
+                    </div>
+                    <div class="ai-hub">
+                        <div class="ai-row">
+                            <input type="text" class="ai-input" placeholder="What is 'shy'?" id="ai-in-7">
+                            <button class="ai-btn" onclick="askGemini('NewJeans Super Shy', 7)">✨ AI</button>
+                            <button class="ai-btn speak" onclick="speakLyric('I am super shy, super shy. But wait a minute while I make you mine.')">🔊</button>
+                        </div>
+                        <div class="ai-response" id="ai-res-7">AI can explain rhymes!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Cruel Summer (Round 6) - Play the Bridge snippet -->
+        <div class="slide" id="slide8">
+            <h2>Round 6: The Bridge</h2>
+            <p class="subtitle">"Cruel Summer" - Taylor Swift</p>
+            <div class="content-grid">
+                <div class="video-box">
+                    <iframe src="https://www.youtube.com/embed/ic8j13piAhQ?start=150&end=175"></iframe>
+                </div>
+                <div class="interaction-panel">
+                    <div class="quiz-card">
+                        <p class="quiz-title">Finish the line:</p>
+                        <p>"I love you, ain't that the ______ thing you ever heard?"</p>
+                        <button class="option-btn" onclick="reveal('Answer: WORST! 💔')">Show Answer</button>
+                    </div>
+                    <div class="ai-hub">
+                        <div class="ai-row">
+                            <input type="text" class="ai-input" placeholder="Translate 'cruel'..." id="ai-in-8">
+                            <button class="ai-btn" onclick="askGemini('Cruel Summer Taylor', 8)">✨ AI</button>
+                            <button class="ai-btn speak" onclick="speakLyric('I love you, ain’t that the worst thing you ever heard?')">🔊</button>
+                        </div>
+                        <div class="ai-response" id="ai-res-8">AI knows the anthem!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Bonus Pictionary -->
+        <div class="slide" id="slide9">
+            <h2>Bonus: Emoji Pictionary</h2>
+            <div class="content-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="quiz-card">
+                    <p style="font-size: 50px;">💘 🏹</p>
+                    <button class="option-btn" onclick="reveal('Song: Cupid (Fifty Fifty)')">Guess A</button>
+                </div>
+                <div class="quiz-card">
+                    <p style="font-size: 50px;">🧨 💣</p>
+                    <button class="option-btn" onclick="reveal('Song: Dynamite (BTS)')">Guess B</button>
+                </div>
+                <div class="quiz-card">
+                    <p style="font-size: 50px;">🦈 👶</p>
+                    <button class="option-btn" onclick="reveal('Song: Baby Shark! (Do do do do!)')">Guess C</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: AI Custom Challenge -->
+        <div class="slide" id="slide10">
+            <h2>✨ AI Challenge Generator</h2>
+            <p>Type a song, and Gemini will build a custom quiz for your class!</p>
+            <div class="ai-hub" style="max-width: 700px; width: 100%;">
+                <div class="ai-row">
+                    <input type="text" class="ai-input" placeholder="e.g. Bruno Mars - Die With A Smile" id="custom-song">
+                    <button class="ai-btn" onclick="generateChallenge()">✨ Create Quiz</button>
+                </div>
+                <div class="ai-response" id="custom-output" style="max-height: 250px; text-align: left; white-space: pre-wrap;">Enter a song title to start...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="nav-btn prev" onclick="moveSlide(-1)">Previous</button>
+        <button class="nav-btn" onclick="moveSlide(1)">Next Slide</button>
+    </div>
+</div>
+
+<script>
+    let current = 0;
+    const slides = document.querySelectorAll('.slide');
+    const progress = document.getElementById('progress');
+    const apiKey = ""; 
+
+    function moveSlide(n) {
+        slides[current].classList.remove('active');
+        current += n;
+        if (current >= slides.length) current = 0;
+        if (current < 0) current = slides.length - 1;
+        slides[current].classList.add('active');
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const p = ((current + 1) / slides.length) * 100;
+        progress.style.width = p + '%';
+    }
+
+    function reveal(text) {
+        const modal = document.createElement('div');
+        modal.style = "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:30px;border-radius:20px;box-shadow:0 0 100px rgba(0,0,0,0.5);z-index:1000;text-align:center;border:5px solid var(--accent);min-width:300px;";
+        modal.innerHTML = `<h3>Result</h3><p style="font-size:24px;margin:20px 0;">${text}</p><button class="nav-btn" onclick="this.parentElement.remove()">Got it!</button>`;
+        document.body.appendChild(modal);
+    }
+
+    async function callGemini(prompt, systemPrompt) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] }
+        };
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+            return result.candidates?.[0]?.content?.parts?.[0]?.text || "No response.";
+        } catch (err) {
+            return "AI error. Try again!";
+        }
+    }
+
+    async function askGemini(context, id) {
+        const input = document.getElementById(`ai-in-${id}`);
+        const output = document.getElementById(`ai-res-${id}`);
+        const word = input.value.trim();
+        if (!word) return;
+
+        output.innerHTML = `<span class="loading-dots">✨ Thinking</span>`;
+        const sys = `English teacher for Taiwan kids (A2 level). Explain: ${word} from ${context}. Give: 1. Easy English definition. 2. Traditional Chinese. 3. Simple example.`;
+        const res = await callGemini(`Explain word: ${word}`, sys);
+        output.innerText = res;
+    }
+
+    async function speakLyric(text) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+        const payload = {
+            contents: [{ parts: [{ text: `Clearly say: ${text}` }] }],
+            generationConfig: { 
+                responseModalities: ["AUDIO"], 
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } } 
+            }
+        };
+        try {
+            const response = await fetch(url, { method: 'POST', body: JSON.stringify(payload) });
+            const result = await response.json();
+            const data = result.candidates[0].content.parts[0].inlineData.data;
+            playAudio(data);
+        } catch (e) {}
+    }
+
+    function playAudio(base64) {
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const header = new Uint8Array(44);
+        const dv = new DataView(header.buffer);
+        dv.setUint32(0, 0x52494646, false); dv.setUint32(4, 36 + bytes.length, true);
+        dv.setUint32(8, 0x57415645, false); dv.setUint32(12, 0x666d7420, false);
+        dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+        dv.setUint32(24, 24000, true); dv.setUint32(28, 48000, true);
+        dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+        dv.setUint32(36, 0x64617461, false); dv.setUint32(40, bytes.length, true);
+        const blob = new Blob([header, bytes], { type: 'audio/wav' });
+        new Audio(URL.createObjectURL(blob)).play();
+    }
+
+    async function generateChallenge() {
+        const input = document.getElementById('custom-song');
+        const output = document.getElementById('custom-output');
+        const song = input.value.trim();
+        if (!song) return;
+
+        output.innerHTML = `<span class="loading-dots">✨ Building quiz for ${song}</span>`;
+        const sys = "English Teacher. Create 3 listening questions for kids (count words, gap fill, rhyme) for the song provided. Include answers.";
+        const res = await callGemini(`Create quiz for: ${song}`, sys);
+        output.innerText = res;
+    }
+
+    updateProgress();
+</script>
+
+</body>
+</html>
